@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>グラフビュー - IoT 教育プラットフォーム</title>
+  <style>
+    :root{
+      --bg:#0b0d12; --card:#181d2b; --card-2:#1d2333; --text:#e7ecf6;
+      --muted:#9aa4b2; --border:#263043; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+      --primary:#6aa9ff; --accent:#8b5cf6; --shadow:0 8px 18px rgba(0,0,0,.3); --radius:14px;
+    }
+    body{
+      margin:0; background:linear-gradient(180deg,#0b0d12,#0a0e18); color:var(--text);
+      font:15px/1.6 system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+      padding:20px;
+    }
+    h1{margin:0 0 8px; font-size:22px; text-align:center}
+    .sub{margin:0 0 20px; text-align:center; color:var(--muted); font-size:13px}
+
+    .wrap{max-width:1150px; margin:0 auto; display:grid; gap:16px}
+
+    .panel{background:linear-gradient(180deg,var(--card),var(--card-2)); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px dashed var(--border)}
+    .head h2{margin:0; font-size:16px}
+    .body{padding:14px}
+
+    .legend{display:flex; flex-wrap:wrap; gap:12px; color:var(--muted); font-size:12px}
+    .key{display:inline-flex; align-items:center; gap:6px}
+    .swatch{width:14px; height:3px; border-radius:2px; display:inline-block}
+
+    /* Grid areas */
+    .grid{display:grid; grid-template-columns: 2fr 1fr; gap:16px}
+    .smalls{display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px}
+
+    .note{color:var(--muted); font-size:12px; margin-top:6px}
+
+    @media (max-width: 980px){ .grid{grid-template-columns: 1fr} .smalls{grid-template-columns: repeat(2, minmax(0,1fr))} }
+    @media (max-width: 640px){ .smalls{grid-template-columns: 1fr} }
+  </style>
+</head>
+<body>
+  <h1>📊 グラフビュー</h1>
+  <p class="sub">複数センサーの推移や関係を視覚化するページ（UIのみ・ダミーデータ）</p>
+
+  <main class="wrap">
+    <!-- Combined chart: 温度/湿度/CO₂ on common time axis -->
+    <section class="panel" aria-label="複合グラフ：温度・湿度・CO₂（工房A/教室1）">
+      <div class="head">
+        <h2>複合グラフ（24時間）</h2>
+        <div class="legend" aria-hidden="true">
+          <span class="key"><span class="swatch" style="background:#6aa9ff"></span>温度（℃）</span>
+          <span class="key"><span class="swatch" style="background:#22c55e"></span>湿度（%）</span>
+          <span class="key"><span class="swatch" style="background:#ef4444"></span>CO₂（ppm）</span>
+          <span class="key"><span class="swatch" style="background:#9aa4b2"></span>しきい値</span>
+        </div>
+      </div>
+      <div class="body">
+        <!-- SVG only (static). X: 0-24h, Y scales are illustrative. -->
+        <svg viewBox="0 0 900 280" width="100%" height="280" role="img" aria-label="複合折れ線グラフ">
+          <!-- grid -->
+          <g stroke="var(--border)" stroke-width="1">
+            <path d="M0 240 H900"/><path d="M0 200 H900"/><path d="M0 160 H900"/><path d="M0 120 H900"/><path d="M0 80 H900"/><path d="M0 40 H900"/>
+            <path d="M100 0 V260"/><path d="M200 0 V260"/><path d="M300 0 V260"/><path d="M400 0 V260"/><path d="M500 0 V260"/><path d="M600 0 V260"/><path d="M700 0 V260"/><path d="M800 0 V260"/>
+          </g>
+          <!-- threshold lines -->
+          <g stroke="#9aa4b2" stroke-dasharray="6 6">
+            <path d="M0 90 H900"/> <!-- 温度28℃想定 -->
+            <path d="M0 140 H900"/> <!-- 湿度60%想定 -->
+            <path d="M0 60 H900"/> <!-- CO2 1500ppm想定（上位尺度） -->
+          </g>
+          <!-- series fills -->
+          <defs>
+            <linearGradient id="gTemp" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#6aa9ff" stop-opacity=".35"/>
+              <stop offset="100%" stop-color="#6aa9ff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="gHum" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#22c55e" stop-opacity=".3"/>
+              <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- temperature line -->
+          <polyline points="0,200 60,198 120,190 180,180 240,170 300,165 360,168 420,174 480,182 540,192 600,200 660,205 720,208 780,206 840,202 900,200" fill="none" stroke="#6aa9ff" stroke-width="3"/>
+          <polygon points="0,260 0,200 60,198 120,190 180,180 240,170 300,165 360,168 420,174 480,182 540,192 600,200 660,205 720,208 780,206 840,202 900,200 900,260" fill="url(#gTemp)"/>
+          <!-- humidity line -->
+          <polyline points="0,160 60,162 120,150 180,152 240,148 300,146 360,150 420,154 480,160 540,166 600,172 660,178 720,182 780,180 840,170 900,168" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+          <polygon points="0,260 0,160 60,162 120,150 180,152 240,148 300,146 360,150 420,154 480,160 540,166 600,172 660,178 720,182 780,180 840,170 900,168 900,260" fill="url(#gHum)"/>
+          <!-- CO₂ line (no fill) -->
+          <polyline points="0,120 60,118 120,110 180,100 240,90 300,86 360,92 420,104 480,116 540,126 600,132 660,136 720,138 780,136 840,132 900,128" fill="none" stroke="#ef4444" stroke-width="2.5"/>
+          <!-- axes labels (dummy) -->
+          <g fill="var(--muted)" font-size="11">
+            <text x="0" y="255">0h</text>
+            <text x="100" y="255">3h</text>
+            <text x="200" y="255">6h</text>
+            <text x="300" y="255">9h</text>
+            <text x="400" y="255">12h</text>
+            <text x="500" y="255">15h</text>
+            <text x="600" y="255">18h</text>
+            <text x="700" y="255">21h</text>
+            <text x="800" y="255">24h</text>
+          </g>
+        </svg>
+        <p class="note">※ 3系列を同一時間軸に重ね、しきい値ラインで目安を表示。データはダミー。</p>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="小さなグラフ群と相関">
+      <!-- Small multiples -->
+      <div class="panel">
+        <div class="head"><h2>スモールマルチプル（各センサーの推移）</h2></div>
+        <div class="body">
+          <div class="smalls">
+            <!-- 温度 -->
+            <figure>
+              <figcaption style="font-size:13px; color:var(--muted); margin-bottom:6px">温度（工房A）</figcaption>
+              <svg viewBox="0 0 320 120" width="100%" height="120" aria-label="温度の推移">
+                <g stroke="var(--border)"><path d="M0 100 H320"/></g>
+                <polyline points="0,90 40,88 80,84 120,78 160,72 200,70 240,74 280,82 320,88" fill="none" stroke="#6aa9ff" stroke-width="3"/>
+              </svg>
+            </figure>
+            <!-- 湿度 -->
+            <figure>
+              <figcaption style="font-size:13px; color:var(--muted); margin-bottom:6px">湿度（工房A）</figcaption>
+              <svg viewBox="0 0 320 120" width="100%" height="120" aria-label="湿度の推移">
+                <g stroke="var(--border)"><path d="M0 100 H320"/></g>
+                <polyline points="0,80 40,82 80,76 120,78 160,72 200,74 240,80 280,86 320,84" fill="none" stroke="#22c55e" stroke-width="3"/>
+              </svg>
+            </figure>
+            <!-- CO₂ -->
+            <figure>
+              <figcaption style="font-size:13px; color:var(--muted); margin-bottom:6px">CO₂（教室1）</figcaption>
+              <svg viewBox="0 0 320 120" width="100%" height="120" aria-label="CO₂の推移">
+                <g stroke="var(--border)"><path d="M0 100 H320"/></g>
+                <polyline points="0,60 40,58 80,54 120,50 160,46 200,48 240,56 280,66 320,70" fill="none" stroke="#ef4444" stroke-width="3"/>
+              </svg>
+            </figure>
+          </div>
+          <p class="note">※ 各カードは同一レイアウトで比較しやすく（スモールマルチプル）。</p>
+        </div>
+      </div>
+
+      <!-- Correlation mock -->
+      <aside class="panel">
+        <div class="head"><h2>相関ビュー（温度×湿度：散布図）</h2></div>
+        <div class="body">
+          <svg viewBox="0 0 420 320" width="100%" height="320" role="img" aria-label="温度と湿度の散布図（ダミー）">
+            <!-- axes -->
+            <g stroke="var(--border)">
+              <path d="M40 280 H400"/>
+              <path d="M40 280 V20"/>
+              <path d="M40 220 H400"/>
+              <path d="M40 160 H400"/>
+              <path d="M40 100 H400"/>
+              <path d="M40 40 H400"/>
+            </g>
+            <!-- points (dummy) -->
+            <g fill="#6aa9ff" opacity="0.9">
+              <circle cx="80" cy="240" r="4"/><circle cx="110" cy="220" r="4"/><circle cx="140" cy="210" r="4"/>
+              <circle cx="170" cy="200" r="4"/><circle cx="200" cy="190" r="4"/><circle cx="230" cy="180" r="4"/>
+              <circle cx="260" cy="170" r="4"/><circle cx="290" cy="160" r="4"/><circle cx="320" cy="150" r="4"/>
+              <circle cx="350" cy="145" r="4"/>
+            </g>
+            <g fill="var(--muted)" font-size="12">
+              <text x="200" y="300">温度（℃）→</text>
+              <text transform="translate(12,180) rotate(-90)">湿度（%）→</text>
+            </g>
+          </svg>
+          <p class="note">※ 傾向線や相関係数は実装時に追加可能。ここではUIのみ。</p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Timeline of alerts overlaid as markers on a simple baseline -->
+    <section class="panel" aria-label="アラートタイムライン（マーカー）">
+      <div class="head"><h2>アラート・イベントの時間配置</h2></div>
+      <div class="body">
+        <svg viewBox="0 0 900 120" width="100%" height="120" role="img" aria-label="アラートタイムライン">
+          <line x1="0" y1="70" x2="900" y2="70" stroke="var(--border)"/>
+          <!-- markers (dummy) -->
+          <g>
+            <circle cx="220" cy="70" r="6" fill="var(--warn)"/>
+            <circle cx="480" cy="70" r="6" fill="var(--err)"/>
+            <circle cx="720" cy="70" r="6" fill="var(--warn)"/>
+          </g>
+          <g fill="var(--muted)" font-size="12">
+            <text x="210" y="100">PM2.5 注意</text>
+            <text x="460" y="30">CO₂ 異常</text>
+            <text x="700" y="100">振動 注意</text>
+          </g>
+        </svg>
+        <p class="note">※ 重大度別のマーカーを時系列に並べるだけの軽量ビュー。</p>
+      </div>
+    </section>
+
+    <footer class="sub">このページはUIのみで、データ・インタラクションは未実装です。</footer>
+  </main>
+</body>
+</html>
